@@ -1,26 +1,232 @@
 @import "tailwindcss";
 
+/*
+ * Light only, by design: no `.dark` block and no prefers-color-scheme query.
+ * White page, ink text, electric cobalt accent. Rules are 1px hairlines.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.375rem;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+
+  --primary: oklch(0.55 0.26 264);
+  --primary-foreground: oklch(1 0 0);
+
+  --secondary: oklch(0.968 0 0);
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.968 0 0);
+  --muted-foreground: oklch(0.55 0.01 260);
+  --accent: oklch(0.962 0.012 264);
+  --accent-foreground: oklch(0.145 0 0);
+
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(1 0 0);
+
+  --border: oklch(0.145 0 0 / 12%);
+  --input: oklch(0.145 0 0 / 18%);
+  --ring: oklch(0.55 0.26 264);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * Not `inline`: `.font-display` must read `var(--font-display)` so the
+ * `next/font/local` class on <html> (`--font-display: <JOGRUNGE stack>`) can
+ * override this fallback. Inlining would freeze the utility to the fallback.
+ */
+@theme {
+  --font-display: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  /* Anchor targets clear a sticky header if one is ever added. */
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* 1440px canvas, 24px gutters, full-bleed bands opt out and use w-full. */
+  .site-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  /*
+   * 12 columns at every breakpoint. Children stay full width on mobile with
+   * `col-span-12` and switch tracks at `md:` (`md:col-span-3`,
+   * `md:col-start-4`). Gaps inside a spanning item do not add width.
+   */
+  .section-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    row-gap: 1.5rem;
+  }
+
+  /* JOGRUNGE. Uppercase is enforced here: the subset ships no lowercase `m`. */
+  .display-hero {
+    font-family: var(--font-display, "Arial Narrow", Arial, sans-serif);
+    font-weight: 400;
+    color: var(--primary);
+    font-size: clamp(2.5rem, 8.5vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .display-section {
+    font-family: var(--font-display, "Arial Narrow", Arial, sans-serif);
+    font-weight: 400;
+    color: var(--foreground);
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+    line-height: 1.05;
+  }
+
+  /* Body measure: 45-70ch. */
+  .measure {
+    max-width: 65ch;
+  }
+
+  /* Clips `.animate-rise` so the H1 rises out of a mask, not across the page. */
+  .mask-rise {
+    display: block;
+    overflow: hidden;
+  }
+
+  /*
+   * Photo band: 5:3 frame trims only the blown-out sky above the peaks
+   * (bottom-anchored), and the top 18% masks to transparent so the cut edge
+   * dissolves into the white page.
+   */
+  .photo-dissolve {
+    aspect-ratio: 5 / 3;
+    object-fit: cover;
+    object-position: bottom;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
+    mask-image: linear-gradient(to bottom, transparent, #000 18%);
+  }
+
+  /* Ink link, cobalt underline. Bright cobalt at body size fails contrast. */
+  .link {
+    text-decoration-line: underline;
+    text-decoration-color: var(--primary);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+}
+
+@layer utilities {
+  /*
+   * One entrance, one keyframe. `--enter-shift` moves only; `--enter-opacity`
+   * fades only. Defaults leave the other property at its resting value, so the
+   * H1 never animates opacity (LCP) and the photo never moves.
+   */
+  .animate-rise {
+    --enter-shift: 105%;
+    animation: enter 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-fade {
+    --enter-opacity: 0;
+    animation: enter 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(var(--enter-shift, 0px));
+    opacity: var(--enter-opacity, 1);
+  }
+}
+
+/* Unlayered on purpose: beats the utilities layer. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-rise,
+  .animate-fade {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

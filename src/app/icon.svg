@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="MW">
+  <title>MW</title>
+  <rect width="32" height="32" rx="6" fill="#1B59FF"/>
+  <g fill="#FFFFFF" shape-rendering="geometricPrecision">
+    <path d="M6.34 20.23V11.77H8.89L10.43 17.54L11.95 11.77H14.51V20.23H12.92V13.57L11.24 20.23H9.60L7.92 13.57V20.23Z"/>
+    <path d="M17.41 20.23 15.39 11.77H17.13L18.41 17.58L19.96 11.77H21.99L23.47 17.68L24.77 11.77H26.49L24.43 20.23H22.62L20.94 13.91L19.26 20.23Z"/>
+  </g>
+</svg>
