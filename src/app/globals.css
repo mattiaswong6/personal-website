@@ -185,6 +185,20 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
   }
+
+  /*
+   * Mobile-only hero contour texture: the 5:3 frame crops the top of the
+   * photo, so fade the lines in from transparent over the first stretch of
+   * the frame instead of starting them on a hard edge. The SVG's own
+   * ridge-following mask handles the dissolve toward the skyline. On md+ the
+   * frame is taller and the texture reaches the top edge, so no rule there.
+   */
+  @media (width < 48rem) {
+    .hero-contours {
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%);
+      mask-image: linear-gradient(to bottom, transparent, #000 12%);
+    }
+  }
 }
 
 @layer utilities {
@@ -228,5 +242,16 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/*
+ * The elevation label sits high on the massif. Frames wider than 16:10 crop
+ * more off the top of the photo, which would tuck the label under the header
+ * (or clip half of it at the header line), so show it only where it clears.
+ */
+@media (min-width: 48rem) and (min-aspect-ratio: 161 / 100) {
+  .hero-contours-labels {
+    display: none;
   }
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { HeroContours } from "@/components/hero-contours";
 import { photo, profile } from "@/content/site";
 
 const hasCaption = photo.coords.length > 0 || photo.place.length > 0;
@@ -12,14 +13,14 @@ export function Hero() {
       className="relative md:flex md:h-[calc(100svh-57px)] md:flex-col"
     >
       {/* Overlay wrapper: the scrim is sized to the text block, not the viewport. */}
-      <div className="md:absolute md:inset-x-0 md:top-0 md:z-20">
+      <div className="md:absolute md:inset-x-0 md:top-0">
         {/* Solid white through the H1 + location line; fades over the padding. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 hidden bg-linear-to-b from-white from-80% to-transparent md:block"
+          className="pointer-events-none absolute inset-0 hidden bg-linear-to-b from-white from-80% to-transparent md:z-20 md:block"
         />
 
-        <div className="site-container relative pt-12 pb-10 md:pt-12 md:pb-14">
+        <div className="site-container relative pt-12 pb-10 md:z-30 md:pt-12 md:pb-14">
           <div className="mask-rise">
             <h1 id="hero-title" className="display-hero animate-rise">
               {profile.name}
@@ -51,6 +52,7 @@ export function Hero() {
             fetchPriority="high"
             className="animate-fade photo-dissolve w-full md:absolute md:inset-0 md:aspect-auto md:h-full md:object-cover md:object-bottom"
           />
+          <HeroContours />
         </div>
 
         {hasCaption ? (

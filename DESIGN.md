@@ -70,7 +70,8 @@ takes precedence:
 - **Components:** Only the shadcn `button` primitive is added (`variant="outline"`,
   `size="lg"` asChild links in Contact). It pulls Radix `Slot`, so the page has no
   client state but is not zero JS. No other shadcn components are used; the "Project"
-  tag, rules and rows are plain Tailwind.
+  tag, rules and rows are plain Tailwind (the hero contour texture is also a server
+  component, so it adds no client JS).
 - **Layout:** 12-column grid (`.section-grid`) at every breakpoint, max width 1440px,
   24px gutters. Title rail spans 3 columns at `md:`, content 9 columns with a 24px
   left pad; on mobile both are full width. No sticky header, no cards.
@@ -91,6 +92,29 @@ takes precedence:
   `photo.place` is set and sits below the figure inside the viewport-height block.
   The image is above the fold now: `preload` + `fetchPriority="high"`, explicit
   `sizes="100vw"`, `quality={85}` (AVIF/WebP in `next.config.ts`), not lazy.
+- **Hero contour texture:** `src/components/hero-contours.tsx` is a server component
+  rendering one inline decorative `<svg>` (`aria-hidden`, `focusable="false"`,
+  `pointer-events-none`, `select-none`) of procedural topographic contour lines — no
+  client JS, no animation, no extra asset request. Path data lives in
+  `src/components/hero-contours-data.ts`, generated deterministically (fixed seed) by
+  the dev-only `scripts/generate-hero-contours.mjs`. The `<svg>` sits in the figure's
+  `relative` image wrapper (`absolute inset-0 z-[25]`) in the headshot's own
+  coordinate space (`viewBox="0 0 2000 1333"`,
+  `preserveAspectRatio="xMidYMax slice"`), so it registers exactly to the
+  `object-cover object-bottom` geometry at every viewport and crop: lines cross the
+  white page/scrim and the photo's blown-out sky, then fade before the real skyline.
+  Styling is ink hairlines from existing tokens — minor contours 1px at ~8% ink
+  (`text-foreground`), index contours ~1.25px at ~15% ink, one cobalt index contour
+  from `--primary` at ~25% — all with `vector-effect: non-scaling-stroke`, plus one
+  tiny Geist Mono elevation label on an index contour (suppressed on frames wider
+  than 16:10, where the top crop would tuck it under the header). An inline SVG mask in image
+  coordinates, Gaussian-feathered above the measured skyline (trees far right, peaks
+  center-right, forest/slope left), dissolves the lines before the ridge at every
+  crop; on mobile only, `.hero-contours` in `globals.css` adds a top fade-in
+  (`@media (width < 48rem)`) so they emerge softly inside the photo frame's dissolved
+  top band. Layering this required: the md+ overlay wrapper no longer sets a z-index —
+  scrim `md:z-20`, texture `z-[25]` (above photo + scrim), text `md:z-30` (above the
+  texture) — so hairlines never cover the H1 or location line.
 - **Rendering:** Every page/section component is a server component; no client state
   and no render-time clock (the footer year is a constant in `src/content/site.ts`).
 
